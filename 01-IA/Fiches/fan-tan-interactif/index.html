@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fan-tan : graphe et arbre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, pédagogique, comme une correction au tableau.
+   IDEA: le tableau blanc de Charly, feutre bleu, un feutre rouge pour ce qu'on montre.
+   PICTURE: le graphe en grille puis l'arbre complet, cliquables, en grand.
+   COLOUR and TYPE: blanc, encre bleue #1f4fbf, rouge #d6342c en accent ; Kalam pour le tracé, Nunito Sans pour le texte.
+   LAYOUT: deux onglets, schéma pleine largeur, panneau d'explication dessous. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#14171d);--ink:light-dark(#1b2230,#e7ebf2);--blue:light-dark(#1f4fbf,#7ea2ff);--red:light-dark(#d6342c,#ff7a70);--soft:light-dark(#e6ebf5,#252b37);--mute:light-dark(#6b7385,#9aa3b5);--node:light-dark(#ffffff,#1b2029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.6vw,46px)/1.05 Kalam,cursive;color:var(--blue);margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.ctl button{font:700 16px "Nunito Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.board{background:var(--node);border:1px solid var(--soft);border-radius:14px;padding:8px;box-shadow:0 1px 0 var(--soft)}
+svg{display:block;width:100%;height:auto}
+.n circle{fill:var(--node);stroke:var(--blue);stroke-width:2.5;cursor:pointer;transition:fill .15s}
+.n text{font:700 19px Kalam,cursive;fill:var(--blue);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.n:hover circle{fill:var(--soft)}
+.n.sel circle{stroke:var(--red);stroke-width:4;fill:light-dark(#fdecea,#3a2123)}
+.n.sel text,.n.to text{fill:var(--red)}
+.n.to circle{stroke:var(--red)}
+.n.dim{opacity:.28}
+.e{fill:none;stroke:var(--blue);stroke-width:2;opacity:.85}
+.e.hot{stroke:var(--red);stroke-width:3.2;opacity:1}
+.e.dim{opacity:.12}
+.lvl{font:700 15px "Nunito Sans",sans-serif;fill:var(--mute)}
+.lbl{font:400 14px "Nunito Sans",sans-serif;fill:var(--mute)}
+.panel{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.card{border-left:3px solid var(--blue);padding:4px 0 4px 14px}
+.card h2{font:700 22px/1.2 Kalam,cursive;margin:0 0 6px;color:var(--blue)}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0}
+.mv{color:var(--red);font-weight:700}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.ctl label{font-weight:700}
+input[type=range]{width:min(260px,60vw);accent-color:var(--blue);height:44px}
+.foot{font-size:14px;color:var(--mute);margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:700px){.panel{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Fan-tan : graphe et arbre du jeu</h1>
+  <p class="sub">Deux tas, 3 allumettes et 1 allumette. À son tour, on prend autant d'allumettes qu'on veut dans un seul tas. Clique sur un état pour voir les coups possibles depuis cet état.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-g" aria-selected="true">Graphe (Q2)</button>
+    <button role="tab" id="t-a" aria-selected="false">Arbre (Q3)</button>
+  </div>
+
+  <section id="v-g">
+    <div class="board"><svg id="g" viewBox="0 0 860 470" aria-label="Graphe du fan-tan"></svg></div>
+    <div class="panel">
+      <div class="card" id="g-info"></div>
+      <div class="card">
+        <h2>Comment lire la grille</h2>
+        <ul>
+          <li>Ligne du haut : le petit tas est encore là (b = 1).</li>
+          <li>Ligne du bas : le petit tas est vide (b = 0).</li>
+          <li>De gauche à droite, le gros tas passe de 3 à 0.</li>
+          <li>Les arcs courbes sont les coups qui prennent plusieurs allumettes à la fois.</li>
+          <li><b>8 états, 16 arcs.</b> Chaque état n'apparaît qu'une fois.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-a" hidden>
+    <div class="ctl">
+      <label for="dep">Profondeur affichée</label>
+      <input id="dep" type="range" min="0" max="4" value="4">
+      <span id="dep-v"></span>
+      <button id="reset" type="button">Effacer la sélection</button>
+    </div>
+    <div class="board"><svg id="a" viewBox="0 0 980 520" aria-label="Arbre du fan-tan"></svg></div>
+    <div class="panel">
+      <div class="card" id="a-info"></div>
+      <div class="card">
+        <h2>Graphe ou arbre ?</h2>
+        <ul>
+          <li>L'arbre « déplie » le graphe depuis (3,1) : un même état revient plusieurs fois.</li>
+          <li>Chaque feuille (0,0) est la fin d'une partie : il y a <b>12 parties</b> possibles.</li>
+          <li>Les niveaux alternent : J1 joue, puis J2, puis J1…</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Révision IA, examen de décembre 2024, exercice 4 (questions 2 et 3). Les valeurs Minimax (Q4) ne sont pas affichées.</p>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const st=(a,b)=>'('+a+','+b+')';
+const succ=(a,b)=>{const r=[];for(let x=a-1;x>=0;x--)r.push([x,b]);if(b===1)r.push([a,0]);return r};
+const coup=(a,b,c,d)=>d!==b?"prendre l'allumette du petit tas":'prendre '+(a-c)+' allumette'+(a-c>1?'s':'')+' du gros tas';
+const el=(t,at,p)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e};
+
+/* defs: arrowheads */
+function defs(svg){
+  const d=el('defs',{},svg);
+  for(const [id,c] of [['ab','var(--blue)'],['ar','var(--red)']]){
+    const m=el('marker',{id:svg.id+id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},d);
+    el('path',{d:'M0,0 L10,5 L0,10 z',style:'fill:'+c},m);
+  }
+}
+
+/* ---------- GRAPHE ---------- */
+const G=document.getElementById('g');defs(G);
+const R=34,pos={};
+for(let a=0;a<=3;a++)for(let b=0;b<=1;b++)pos[st(a,b)]={x:130+(3-a)*200,y:b?170:320,a,b};
+const gE=[],gN={};
+const eg=el('g',{},G),ng=el('g',{},G);
+el('text',{x:16,y:175,class:'lbl'},G).textContent='b = 1';
+el('text',{x:16,y:325,class:'lbl'},G).textContent='b = 0';
+for(const k in pos){const {a,b,x,y}=pos[k];
+  for(const [c,d] of succ(a,b)){const q=pos[st(c,d)];let p;
+    const span=a-c;
+    if(d!==b){p=`M${x},${y+R} L${q.x},${q.y-R}`}
+    else if(span===1){p=`M${x+R},${y} L${q.x-R},${q.y}`}
+    else{const up=b===1?-1:1,h=55+span*28,mx=(x+q.x)/2;
+      const ang=span===2?0.3:0.8;const sx=x+R*Math.sin(ang),sy=y+up*R*Math.cos(ang),ex=q.x-R*Math.sin(ang),ey=q.y+up*R*Math.cos(ang);
+      p=`M${sx},${sy} Q${mx},${y+up*h*2} ${ex},${ey}`}
+    const e=el('path',{d:p,class:'e','marker-end':`url(#gab)`},eg);
+    gE.push({e,f:k,t:st(c,d)});
+  }
+}
+for(const k in pos){const {x,y}=pos[k];const g=el('g',{class:'n',tabindex:0,role:'button','aria-label':'État '+k},ng);
+  el('circle',{cx:x,cy:y,r:R},g);el('text',{x,y},g).textContent=k;gN[k]=g;
+  g.addEventListener('click',()=>selG(k));g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selG(k)}});
+}
+const gInfo=document.getElementById('g-info');
+function selG(k){
+  const same=gN[k].classList.contains('sel');
+  for(const n in gN)gN[n].classList.remove('sel','to','dim');
+  for(const o of gE){o.e.classList.remove('hot','dim');o.e.setAttribute('marker-end','url(#gab)')}
+  if(same){gInfo.innerHTML='<h2>Clique sur un état</h2><p>Ses coups possibles s\'affichent ici et en rouge sur le graphe.</p>';return}
+  const {a,b}=pos[k];const s=succ(a,b);
+  gN[k].classList.add('sel');
+  const ts=s.map(([c,d])=>st(c,d));
+  for(const n in gN)if(n!==k&&!ts.includes(n))gN[n].classList.add('dim');else if(n!==k)gN[n].classList.add('to');
+  for(const o of gE){if(o.f===k){o.e.classList.add('hot');o.e.setAttribute('marker-end','url(#gar)')}else o.e.classList.add('dim')}
+  gInfo.innerHTML=`<h2>Depuis ${k}</h2>`+(s.length?`<p>${s.length} coup${s.length>1?'s':''} possible${s.length>1?'s':''} :</p><ul>`+s.map(([c,d])=>`<li>${coup(a,b,c,d)} → <span class="mv">${st(c,d)}</span></li>`).join('')+'</ul>':'<p>Plus aucune allumette : la partie est finie.</p>');
+}
+selG('(3,1)');
+
+/* ---------- ARBRE ---------- */
+const A=document.getElementById('a');defs(A);
+let id=0;const nodes=[];
+function build(a,b,d,par){const n={id:id++,a,b,d,par,kids:[]};nodes.push(n);
+  for(const [c,e] of succ(a,b).sort((p,q)=>p[0]-q[0]||p[1]-q[1]))n.kids.push(build(c,e,d+1,n));return n}
+const root=build(3,1,0,null);
+let leafX=0;const W=980,X0=120,LW=(W-X0-30)/12;
+(function lay(n){if(!n.kids.length){n.x=X0+LW*(leafX++ +.5)}else{n.kids.forEach(lay);n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2}n.y=50+n.d*110})(root);
+const ae=el('g',{},A),an=el('g',{},A),al=el('g',{},A);
+const r2=24;
+for(let d=0;d<=4;d++){const t=el('text',{x:8,y:55+d*110,class:'lvl'},al);t.textContent=d%2===0?'J1 joue':'J2 joue';t.dataset.d=d}
+for(const n of nodes){
+  if(n.par){const p=n.par;const dx=n.x-p.x,dy=n.y-p.y,L=Math.hypot(dx,dy);
+    n.edge=el('path',{d:`M${p.x+dx/L*r2},${p.y+dy/L*r2} L${n.x-dx/L*(r2+2)},${n.y-dy/L*(r2+2)}`,class:'e','marker-end':'url(#aab)'},ae)}
+  const g=el('g',{class:'n',tabindex:0,role:'button','aria-label':'Nœud '+st(n.a,n.b)},an);
+  el('circle',{cx:n.x,cy:n.y,r:r2},g);
+  if(!n.kids.length)el('circle',{cx:n.x,cy:n.y,r:r2-5,style:'stroke-width:1.5'},g);
+  const t=el('text',{x:n.x,y:n.y,style:'font-size:15px'},g);t.textContent=n.a+','+n.b;
+  n.g=g;g.addEventListener('click',()=>selA(n));g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selA(n)}});
+}
+const aInfo=document.getElementById('a-info'),dep=document.getElementById('dep'),depV=document.getElementById('dep-v');
+let cur=null;
+function clearA(){for(const n of nodes){n.g.classList.remove('sel','to','dim');if(n.edge){n.edge.classList.remove('hot');n.edge.setAttribute('marker-end','url(#aab)')}}}
+function selA(n){
+  clearA();
+  if(cur===n){cur=null;infoA();return}
+  cur=n;const path=[];for(let m=n;m;m=m.par)path.unshift(m);
+  for(const m of nodes)if(!path.includes(m))m.g.classList.add('dim');
+  for(const m of path){m.g.classList.add(m===n?'sel':'to');if(m.edge){m.edge.classList.add('hot');m.edge.setAttribute('marker-end','url(#aar)')}}
+  const steps=path.slice(1).map((m,i)=>{const p=path[i];return `<li>${i%2===0?'J1':'J2'} : ${coup(p.a,p.b,m.a,m.b)} → <span class="mv">${st(m.a,m.b)}</span></li>`}).join('');
+  aInfo.innerHTML=`<h2>Chemin jusqu'à ${st(n.a,n.b)}</h2>`+(steps?`<ol style="margin:0;padding-left:20px">${steps}</ol>`:'<p>C\'est la racine : la position de départ, J1 doit jouer.</p>')+
+   (n.kids.length?'':'<p>Feuille : la partie est finie. Qui a pris la dernière allumette ? C\'est la clé de la Q4.</p>');
+}
+function infoA(){aInfo.innerHTML='<h2>Clique sur un nœud</h2><p>Le chemin depuis la racine s\'affiche en rouge, avec qui joue quel coup.</p>'}
+infoA();
+function depth(){const v=+dep.value;depV.textContent=v+(v>1?' coups':' coup');
+  for(const n of nodes){const h=n.d>v;n.g.style.display=h?'none':'';if(n.edge)n.edge.style.display=h?'none':''}
+  for(const t of al.children)t.style.display=+t.dataset.d>v?'none':'';
+  if(cur&&cur.d>v){clearA();cur=null;infoA()}}
+dep.addEventListener('input',depth);depth();
+document.getElementById('reset').addEventListener('click',()=>{clearA();cur=null;infoA()});
+
+/* ---------- ONGLETS ---------- */
+const tg=document.getElementById('t-g'),ta=document.getElementById('t-a'),vg=document.getElementById('v-g'),va=document.getElementById('v-a');
+function tab(w){const g=w==='graphe';tg.setAttribute('aria-selected',g);ta.setAttribute('aria-selected',!g);vg.hidden=!g;va.hidden=g;
+  try{if(location.hash!=='#'+w)history.replaceState(null,'','#'+w)}catch(e){}}
+tg.addEventListener('click',()=>tab('graphe'));ta.addEventListener('click',()=>tab('arbre'));
+const h=()=>tab(location.hash==='#arbre'?'arbre':'graphe');window.addEventListener('hashchange',h);h();
+}
+</script>
+</body>
+</html>

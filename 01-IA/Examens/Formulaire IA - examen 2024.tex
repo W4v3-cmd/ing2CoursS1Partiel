@@ -1,0 +1,205 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\newtcolorbox{bloc}[1]{colback=white,colframe=blue!50!black,fonttitle=\bfseries,title=#1,boxrule=0.6pt,left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newtcolorbox{attention}{colback=orange!8,colframe=orange!70!black,boxrule=0.5pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+\pagestyle{empty}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Formulaire --- IA : théorie et algorithmes}\\[2pt]
+{\small CY Tech ING2 GSI · Toutes les formules et méthodes utiles pour le sujet de décembre 2024 · \emph{aucune réponse du sujet}}
+\end{center}
+
+\begin{multicols}{2}
+
+\begin{bloc}{1. Arbre de décision : impureté}
+Pour un ensemble $E$ dont la cible a $K$ classes de proportions $p_1,\dots,p_K$ :
+\[
+\text{Gini}(E)=\sum_{i=1}^{K}p_i(1-p_i)=1-\sum_{i=1}^{K}p_i^2
+\]
+\[
+\text{Ent}(E)=-\sum_{i=1}^{K}p_i\log_2 p_i\qquad(0\log_2 0=0)
+\]
+\begin{itemize}
+\item Calculées sur la \textbf{variable cible uniquement}.
+\item Nulles si le nœud est pur ; maximales si les classes sont équiréparties (2 classes : Gini$_{\max}=0{,}5$, Ent$_{\max}=1$).
+\item 2 classes : $\text{Gini}=2p(1-p)$.
+\end{itemize}
+\end{bloc}
+
+\begin{bloc}{2. Gain d'information d'un test}
+$E$ découpé en $E_1,\dots,E_m$ par le test, $p_j=\dfrac{|E_j|}{|E|}$ :
+\[
+\text{Gain}=I(E)-\sum_{j=1}^{m}p_j\,I(E_j)\qquad I=\text{Gini ou Ent}
+\]
+\textbf{Méthode en 4 étapes}
+\begin{enumerate}
+\item Impureté du parent (compter les classes).
+\item Séparer les individus selon le test, noter l'effectif de chaque fils.
+\item Impureté de chaque fils (sur la cible).
+\item Gain = parent $-$ moyenne des fils \textbf{pondérée par les effectifs}.
+\end{enumerate}
+\textbf{Choix du test (CART)} : on calcule le gain de \emph{tous} les tests possibles (toutes les variables, toutes les coupures) et on garde le \textbf{gain maximal}. Algorithme glouton, récursif sur chaque fils, jusqu'à un critère d'arrêt.
+\end{bloc}
+
+\begin{bloc}{3. Lire un arbre scikit-learn}
+\begin{itemize}
+\item \texttt{X\_modalite <= 0.5} sur une indicatrice (one-hot) : \textbf{True} (gauche) $=$ indicatrice à 0 $=$ « $X\neq$ modalité » ; \textbf{False} (droite) $=$ « $X=$ modalité ».
+\item \texttt{value = [a, b]} : effectifs des classes dans l'ordre des classes (alphabétique : \emph{non}, \emph{oui}).
+\item \texttt{samples} : effectif du nœud ; \texttt{gini} : impureté du nœud.
+\end{itemize}
+\textbf{Prédire} : descendre de la racine en suivant les tests ; classe prédite $=$ classe majoritaire de la feuille.
+\[
+P(\text{classe }k\mid\text{feuille})=\frac{n_k\ \text{(dans la feuille)}}{n\ \text{(feuille)}}
+\]
+\end{bloc}
+
+\begin{bloc}{4. Élagage}
+\begin{itemize}
+\item Élaguer à la profondeur $p$ : on garde les nœuds jusqu'à la profondeur $p$ ; les nœuds de profondeur $p$ deviennent des \textbf{feuilles}.
+\item Effectifs d'une nouvelle feuille $=$ somme des effectifs des feuilles regroupées (ou directement le \texttt{value} du nœud).
+\item Classe prédite $=$ majoritaire ; probabilité $=$ proportion (formule du §3).
+\item Élaguer \textbf{augmente} l'erreur d'ajustement mais réduit le sur-apprentissage : arbre plus simple, plus lisible, plus stable, meilleure erreur de prévision.
+\end{itemize}
+\end{bloc}
+
+\begin{bloc}{5. Évaluation (si besoin)}
+Matrice de confusion : lignes $=$ vraies classes, colonnes $=$ prédites.
+\[
+\text{Accuracy}=\frac{\text{trace}}{n},\qquad \text{Erreur}=1-\text{Accuracy}
+\]
+\[
+\text{Précision}=\frac{TP}{TP+FP},\quad \text{Rappel}=\frac{TP}{TP+FN}
+\]
+\end{bloc}
+
+\begin{bloc}{6. Naïve Bayes : la méthode en 4 questions}
+\textbf{(1) Les probabilités à comparer} : $P(Y=y_k\mid X=x)$ pour chaque classe $y_k$.
+
+\textbf{(2) Formule de Bayes}
+\[
+P(Y=y_k\mid X=x)=\frac{P(Y=y_k)\,P(X=x\mid Y=y_k)}{P(X=x)}
+\]
+Le dénominateur ne dépend pas de $k$ : on compare les numérateurs.
+
+\textbf{(3) Indépendance conditionnelle} des $X_i$ sachant $Y$ :
+\[
+P(X=x\mid Y=y_k)=\prod_{i=1}^{p}P(X_i=x_i\mid Y=y_k)
+\]
+\textbf{(4) Estimation et décision}
+\[
+P(Y=y_k)\approx\frac{n_k}{n},\qquad
+P(X_i=x_i\mid Y=y_k)\approx\frac{n_{ik}}{n_k}
+\]
+$n_{ik}$ : nombre d'individus de la classe $k$ ayant la valeur $x_i$ ; $n_k$ : effectif de la classe $k$.
+\[
+\hat y=\operatorname*{argmax}_k\ P(Y=y_k)\prod_{i}P(X_i=x_i\mid Y=y_k)
+\]
+Probabilité normalisée : $\dfrac{s_k}{\sum_j s_j}$ ($s_k$ : score de la classe $k$).
+\end{bloc}
+
+\begin{bloc}{7. Le problème du zéro : lissage de Laplace}
+Si $n_{ik}=0$, tout le produit vaut 0. On lisse :
+\[
+P(X_i=x_i\mid Y=y_k)\approx\frac{n_{ik}+1}{n_k+m_i}
+\]
+$m_i$ : nombre de modalités de la variable $X_i$.
+\end{bloc}
+
+\begin{bloc}{8. Réseau de neurones : le neurone}
+\[
+\Sigma=w_0+\sum_{i=1}^{p}w_ix_i,\qquad \text{sortie}=f(\Sigma)
+\]
+\begin{tabular}{@{}ll@{}}
+\toprule
+Activation & Formule \\ \midrule
+Heaviside & $1$ si $x\ge 0$, $0$ sinon \\
+Sigmoïde & $\sigma(x)=\frac{1}{1+e^{-x}}\in\,]0,1[$ \\
+tanh & $\frac{e^{2x}-1}{e^{2x}+1}\in\,]-1,1[$ \\
+ReLU & $\max(0,x)$ \\
+Softmax & $\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}}$ (somme $=1$) \\ \bottomrule
+\end{tabular}
+\end{bloc}
+
+\begin{bloc}{9. Perceptron multicouches : règles}
+\begin{itemize}
+\item \textbf{Entrée $\to$ cachée} : activation quelconque (sigmoïde, tanh, ReLU…).
+\item \textbf{Cachée $\to$ sortie} :
+\begin{itemize}
+\item 2 classes : \textbf{1} neurone, \textbf{sigmoïde}, sortie $=P(Y=1\mid x)$ ;
+\item $K>2$ classes : \textbf{$K$} neurones, \textbf{softmax}, sortie $k$ $=P(Y=C_k\mid x)$.
+\end{itemize}
+\item Nombre de neurones cachés : indépendant de $K$ (hyperparamètre).
+\item \textbf{Décision} : classe de plus grande probabilité ($\operatorname{argmax}$) ; en binaire, classe 1 si $P>0{,}5$.
+\end{itemize}
+\textbf{Nombre de poids} entre deux couches de $a$ et $b$ neurones : $a\times b$ (+ $b$ biais s'il y en a).
+\[
+p\to N\to K:\quad
+\begin{cases}
+pN+NK & \text{sans biais}\\
+(p+1)N+(N+1)K & \text{avec biais}
+\end{cases}
+\]
+\end{bloc}
+
+\begin{bloc}{10. Recherche : A$^*$}
+Pour chaque état $E$ :
+\[
+f(E)=g(E)+h(E)
+\]
+$g$ : coût déjà parcouru depuis le départ ; $h$ : estimation du coût restant.
+\begin{enumerate}
+\item File \emph{à voir} $=\{E_0\}$, $g(E_0)=0$.
+\item Retirer l'état de \textbf{plus petit $f$}, le mettre dans les \emph{vus}.
+\item Pour chaque successeur $F$ : $g(F)=g(E)+k(E,F)$, $f(F)=g(F)+h(F)$, père$(F)=E$ (mettre à jour si on trouve un $g$ plus petit).
+\item Écrire la file triée ; recommencer jusqu'à \textbf{développer} le but.
+\item Chemin : remonter les pères.
+\end{enumerate}
+\end{bloc}
+
+\begin{bloc}{11. Heuristiques}
+\textbf{Admissible} : $\forall E,\ h(E)\le h^*(E)$ ($h^*$ : vrai coût minimal restant). Alors A$^*$ trouve le chemin \textbf{optimal}.
+
+\textbf{Plus informée} : $h_1\le h_2\le h^*$ partout $\Rightarrow$ $h_2$ meilleure (A$^*$ développe moins d'états).
+
+\textbf{Prouver l'admissibilité} : (1) dire ce que $h$ compte ; (2) montrer que \emph{tout} chemin vers le but paie au moins cette quantité ; (3) conclure $h\le h^*$.
+
+\textbf{Prouver la non-admissibilité} : exhiber \textbf{un} état où $h>h^*$.
+
+\textbf{Distance de Manhattan} entre $P=(x_P,y_P)$ et $Q=(x_Q,y_Q)$ :
+\[
+d(P,Q)=|x_P-x_Q|+|y_P-y_Q|
+\]
+\textbf{Facteur de branchement} : nombre de coups possibles depuis un état $=$ (nombre d'éléments déplaçables) $\times$ (nombre de destinations possibles pour chacun).
+\end{bloc}
+
+\begin{bloc}{12. Jeux à deux joueurs : MiniMax}
+\begin{enumerate}
+\item \textbf{États} : ce qui décrit la partie (± le joueur au trait) ; les compter.
+\item \textbf{Graphe} : un nœud par état, un arc par coup (un état y apparaît une seule fois).
+\item \textbf{Arbre} : on déplie le graphe depuis l'état initial ; niveaux alternés MAX (joueur 1) / MIN (joueur 2).
+\item \textbf{Feuilles} (fin de partie) : $+1$ si MAX gagne, $-1$ s'il perd ($0$ si nul), en justifiant par la règle du jeu.
+\item \textbf{Remonter} : nœud MAX $=\max$ des fils, nœud MIN $=\min$ des fils.
+\end{enumerate}
+\textbf{Valeur de la racine} : résultat garanti pour MAX si les deux jouent parfaitement ; $+1$ $\Rightarrow$ stratégie gagnante pour MAX (le coup à jouer est le fils de valeur $+1$).
+
+\textbf{Alpha-Beta} : $\alpha$ $=$ meilleur garanti pour MAX, $\beta$ $=$ meilleur garanti pour MIN ; on coupe dès que $\alpha\ge\beta$. Même résultat que MiniMax.
+\end{bloc}
+
+\begin{attention}
+\textbf{Réflexes d'examen.} Pondérer les impuretés des fils par leurs effectifs · $\log_2$ pour l'entropie · ne pas oublier $P(Y=y_k)$ dans Naïve Bayes · compter (ou non) les biais selon l'énoncé · A$^*$ : on s'arrête quand le but est \emph{développé}.
+\end{attention}
+
+\end{multicols}
+\end{document}
