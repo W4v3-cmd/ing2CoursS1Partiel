@@ -90,7 +90,7 @@ Répondre en quelques lignes.
 
 ### Partie A : Bilan de liaison
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une liaison est composée des éléments suivants :
 >
 > | Élément | Valeur |
@@ -123,7 +123,7 @@ Répondre en quelques lignes.
 
 ### Partie B : Modem et capacité
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une ligne téléphonique laisse passer les fréquences de 300 Hz à 3400 Hz. Son rapport signal sur bruit est de 30 dB. Un modem utilise une modulation combinant **4 phases et 4 amplitudes**, à **2400 bauds**.
 
 > [!question] Q2.4 (1 pt)
@@ -144,7 +144,7 @@ Répondre en quelques lignes.
 
 ### Partie C : Délais
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une machine A envoie des paquets de 1500 octets à une machine B à travers un routeur R.
 >
 > | Lien | Débit | Longueur |
@@ -173,7 +173,7 @@ Répondre en quelques lignes.
 
 ### Partie A : Lecture d'une capture
 
-> [!question] Énoncé
+> [!note] Énoncé
 > On a capturé le début d'une connexion TCP (numéros de séquence relatifs, valeurs Win brutes) :
 > ```
 > No. Time      Source         Dest           Info
@@ -213,7 +213,7 @@ Répondre en quelques lignes.
 
 ### Partie B : Fenêtre et BDP
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Le chemin a un débit de 50 Mbit/s au goulot et un RTT de 40 ms. MSS = 1400 octets. Le débit d'un émetteur est au plus W / RTT.
 
 > [!question] Q3.4 (1 pt)
@@ -226,7 +226,7 @@ Répondre en quelques lignes.
 
 ### Partie C : Contrôle de congestion
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une connexion démarre avec **cwnd = 1 MSS** et **ssthresh = 8 MSS**. Fenêtre annoncée très grande. Convention : en Slow Start, cwnd double à chaque RTT **sans dépasser ssthresh** ; une fois ssthresh atteint, cwnd augmente de 1 MSS par RTT.
 > - Au **RTT 8**, une perte est détectée par **3 ACK dupliqués** (Fast Retransmit + Fast Recovery).
 > - Au **RTT 13**, une perte est détectée par **timeout**.
@@ -277,7 +277,7 @@ Répondre en quelques lignes.
 
 ### Partie A : Fragmentation
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Un hôte envoie un datagramme IPv4 de **4400 octets au total** (en-tête de 20 octets sans options, Identification = 777, DF = 0). Il traverse d'abord un réseau de **MTU 1500**, puis certains fragments traversent un réseau de **MTU 620**.
 
 > [!question] Q4.1 (1 pt)
@@ -335,7 +335,7 @@ Répondre en quelques lignes.
 
 ### Partie B : OSPF
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Cinq routeurs dans une seule aire OSPF. Coût d'un lien (métrique Cisco) $= \dfrac{100\ \text{Mb/s}}{d}$.
 >
 > | Lien | Débit d |
