@@ -20,7 +20,7 @@ tags:
 
 ## Exercice 1 : Lecture d'un handshake
 
-> [!question] Énoncé
+> [!note] Énoncé
 > On a capturé le début d'une connexion TCP. Les numéros de séquence et d'acquittement sont affichés en valeur relative (le premier numéro de séquence de chaque sens est ramené à 0). Les valeurs Win sont les valeurs brutes du champ Window de l'en-tête.
 > ```
 > No. Time       Source     Dest       Info
@@ -31,7 +31,7 @@ tags:
 > 5   0.048901   93.0.0.9   10.0.0.5   443 > 53214 [ACK] Seq=1 Ack=518 Win=506 Len=0
 > ```
 
-> [!question] Question a
+> [!note] Question a
 > Identifier les trois segments de l'ouverture de connexion et le rôle de chacun.
 
 > [!success]- Correction
@@ -39,7 +39,7 @@ tags:
 > - **Trame 2 [SYN, ACK]** (serveur → client) : le serveur accepte, choisit son propre ISN et acquitte le SYN du client (Ack = 0 + 1 = 1, car le SYN consomme un numéro).
 > - **Trame 3 [ACK]** (client → serveur) : le client acquitte le SYN du serveur (Ack = 1). La connexion est établie dans les deux sens (ESTABLISHED).
 
-> [!question] Question b
+> [!note] Question b
 > Estimer le RTT du chemin. Justifier le choix des trames utilisées.
 
 > [!success]- Correction
@@ -49,7 +49,7 @@ tags:
 >
 > On prend un envoi **du client** et la réponse **du serveur** : c'est un vrai aller-retour sur le réseau. L'écart 2 → 3 (89 µs) ne mesure que le temps de réaction local du client (la capture est faite chez lui).
 
-> [!question] Question c
+> [!note] Question c
 > Quel service est contacté ? À quoi correspond la trame 4 ? Quel est le rôle du drapeau PSH ?
 
 > [!success]- Correction
@@ -57,7 +57,7 @@ tags:
 > Trame 4 : les **premières données** du client, 517 octets ; en HTTPS c'est le **ClientHello TLS** (début de la négociation de chiffrement).
 > **PSH** (push) : demande au récepteur de **livrer immédiatement** les données à l'application, sans attendre de remplir son tampon.
 
-> [!question] Question d
+> [!note] Question d
 > Quelles options sont négociées au handshake ? Pour chacune, rappeler son rôle.
 
 > [!success]- Correction
@@ -67,7 +67,7 @@ tags:
 >
 > Les deux côtés les proposent dans leur SYN, donc elles sont toutes actives.
 
-> [!question] Question e
+> [!note] Question e
 > L'option Window Scale WS=128 indique que le champ Window doit être multiplié par 128 (soit un décalage de 7 bits). Quelle est la fenêtre de réception réellement annoncée par le serveur dans la trame 5 ? Pourquoi cette option est-elle nécessaire ?
 
 > [!success]- Correction
@@ -76,7 +76,7 @@ tags:
 >
 > Nécessaire car le champ Window ne fait que **16 bits** : 65 535 octets au maximum. Le débit étant limité à W/RTT, une petite fenêtre bride les liens rapides ou lointains (fort BDP). Window Scale étend la fenêtre jusqu'à environ 1 Go.
 
-> [!question] Question f
+> [!note] Question f
 > Que vaut le champ Ack de la trame 5, et pourquoi 518 ?
 
 > [!success]- Correction
@@ -87,10 +87,10 @@ tags:
 
 ## Exercice 2 : Fenêtre glissante et efficacité
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Un client télécharge un fichier de 10 MB depuis un serveur. Lien : 100 Mbit/s, RTT 80 ms, MSS 1460 B, pas de perte. On rappelle qu'un émetteur ne peut pas avoir plus d'une fenêtre de données en attente d'acquittement : son débit est donc au plus W/RTT. On appelle BDP (produit bande passante × délai) la quantité D × RTT.
 
-> [!question] Question a
+> [!note] Question a
 > Avec le principe « envoyer et attendre » (un segment, puis attente de l'ACK), quel débit obtiendrait-on ?
 
 > [!success]- Correction
@@ -98,34 +98,34 @@ tags:
 > $$D = \frac{1460 \times 8}{0{,}08} = \mathbf{146\ kbit/s}$$
 > Soit **0,15 %** du lien à 100 Mbit/s. (En ajoutant le temps de transmission du segment, 117 µs, on trouve 145,8 kbit/s : négligeable.)
 
-> [!question] Question b
+> [!note] Question b
 > Calculer le BDP en octets et en segments.
 
 > [!success]- Correction
 > $$BDP = 100\times10^6 \times 0{,}08 = 8 \times 10^6\ \text{bits} = \mathbf{1\,000\,000\ octets}$$
 > En segments : $1\,000\,000 / 1460 \approx 684{,}9$, soit **685 segments**.
 
-> [!question] Question c
+> [!note] Question c
 > Quelle fenêtre annoncée minimale permet de saturer le lien ?
 
 > [!success]- Correction
 > Il faut $W / RTT \geq 100$ Mbit/s, donc $W \geq BDP$ : **W ≥ 1 000 000 octets** (≈ 1 Mo, 685 segments).
 
-> [!question] Question d
+> [!note] Question d
 > Le serveur annonce Win=65535 sans Window Scale. Quel débit obtient-on ?
 
 > [!success]- Correction
 > $$D = \frac{65\,535 \times 8}{0{,}08} \approx \mathbf{6{,}55\ Mbit/s}$$
 > Seulement **6,5 %** du lien : c'est la fenêtre qui limite, pas le lien.
 
-> [!question] Question e
+> [!note] Question e
 > Le SYN annonce WS=7 (facteur 2⁷). Quel est le facteur d'échelle ? Quelle fenêtre maximale devient possible ?
 
 > [!success]- Correction
 > Facteur $2^7 = \mathbf{128}$.
 > Fenêtre max : $65\,535 \times 128 = \mathbf{8\,388\,480\ octets}$ (≈ 8 Mo), bien au-dessus du BDP de 1 Mo : le lien peut être **saturé** (100 Mbit/s).
 
-> [!question] Question f
+> [!note] Question f
 > En négligeant le démarrage lent, combien de temps dure le transfert dans le cas d) et dans le cas e) ?
 
 > [!success]- Correction
@@ -139,10 +139,10 @@ tags:
 
 ## Exercice 3 : Slow Start et évitement de congestion
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une connexion TCP démarre avec cwnd = 1 MSS et ssthresh = 16 MSS. La fenêtre annoncée par le récepteur est très grande. Les événements sont : tout se passe bien jusqu'au RTT 7 ; au RTT 8 une perte est détectée par trois ACK dupliqués ; au RTT 14 une perte est détectée par timeout.
 
-> [!question] Questions a et b
+> [!note] Questions a et b
 > a) Donner cwnd à chaque RTT de 1 à 20 (tableau).
 > b) Indiquer la phase à chaque instant.
 
@@ -164,7 +164,7 @@ tags:
 > - **RTT 8, 3 ACK dupliqués** (cwnd = 19) : ssthresh = ⌊19/2⌋ = **9**, cwnd = ssthresh = **9** (Fast Recovery), puis Congestion Avoidance : 9, 10, …, 14.
 > - **RTT 14, timeout** (cwnd = 14) : ssthresh = 14/2 = **7**, cwnd = **1**, retour en Slow Start : 1, 2, 4, puis **7** (plafonné à ssthresh au lieu de 8), puis +1 : 8, 9.
 
-> [!question] Question c
+> [!note] Question c
 > Tracer l'allure de la courbe.
 
 > [!success]- Correction
@@ -195,7 +195,7 @@ tags:
 > ```
 > Sur ta copie : une **exponentielle** (Slow Start), une **droite** (Congestion Avoidance), une **chute de moitié** au RTT 8 (3 ACK dupliqués), une **chute à 1** au RTT 14 (timeout), puis le cycle recommence avec ssthresh = 7.
 
-> [!question] Question d
+> [!note] Question d
 > Quelle quantité totale de données a été émise entre le RTT 1 et le RTT 20, avec un MSS de 1460 B ?
 
 > [!success]- Correction
@@ -203,7 +203,7 @@ tags:
 > $$1+2+4+8+16+17+18+19+9+10+11+12+13+14+1+2+4+7+8+9 = \mathbf{185\ segments}$$
 > $$185 \times 1460 = \mathbf{270\,100\ octets} \approx 270\ \text{ko}$$
 
-> [!question] Question e
+> [!note] Question e
 > Quelle est la fenêtre effectivement utilisée par l'émetteur si le récepteur n'annonce plus que 10 MSS ? Quel mécanisme limite alors le débit ?
 
 > [!success]- Correction
@@ -214,10 +214,10 @@ tags:
 
 ## Exercice 4 : Réaction à la perte ; les deux cas
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Au moment d'une perte, cwnd = 40 MSS et 40 segments sont en vol.
 
-> [!question] Question a
+> [!note] Question a
 > La perte est détectée par 3 ACK dupliqués. Donner ssthresh et cwnd juste après, puis après deux ACK dupliqués supplémentaires, puis après l'ACK qui acquitte de nouvelles données.
 
 > [!success]- Correction
@@ -226,26 +226,26 @@ tags:
 > - Après 2 ACK dupliqués de plus : cwnd = 23 + 2 = **25**
 > - À l'ACK de nouvelles données : cwnd = ssthresh = **20** → Congestion Avoidance
 
-> [!question] Question b
+> [!note] Question b
 > Même question si la perte est détectée par timeout.
 
 > [!success]- Correction
 > ssthresh = 40/2 = **20**, cwnd = **1 MSS** → retour en **Slow Start**. On retransmet à partir du segment perdu. (Il n'y a pas d'ACK dupliqués à compter dans ce cas.)
 
-> [!question] Question c
+> [!note] Question c
 > Combien de RTT faut-il, dans chaque cas, pour revenir à cwnd = 40 ? On supposera ssthresh atteint puis croissance linéaire.
 
 > [!success]- Correction
 > - **3 ACK dupliqués** : on repart de 20, +1 par RTT → **20 RTT**.
 > - **Timeout** : Slow Start 1 → 2 → 4 → 8 → 16 → 20 (plafonné à ssthresh) = **5 RTT**, puis 20 → 40 en linéaire = **20 RTT**, soit **25 RTT**.
 
-> [!question] Question d
+> [!note] Question d
 > Pourquoi attend-on trois ACK dupliqués, et pas un seul, avant de retransmettre ?
 
 > [!success]- Correction
 > IP peut livrer les segments **dans le désordre** (chemins différents). Un ou deux ACK dupliqués peuvent venir d'un simple **réordonnancement** : le segment « manquant » arrive juste après. Trois ACK dupliqués rendent la **perte très probable**, ce qui évite des retransmissions inutiles.
 
-> [!question] Question e
+> [!note] Question e
 > Conclure sur l'importance de Fast Retransmit. Pourquoi un RTO trop court serait-il nuisible ?
 
 > [!success]- Correction
@@ -256,16 +256,16 @@ tags:
 
 ## Exercice 5 : Acquittements cumulatifs et SACK
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Un récepteur a reçu les octets 1 à 4000, puis 5461 à 8380, puis 9841 à 11 300. Le MSS vaut 1460 B. Un bloc SACK est décrit par deux numéros : le premier octet reçu du bloc et le numéro de l'octet qui suit le dernier octet reçu du bloc.
 
-> [!question] Question a
+> [!note] Question a
 > Quel numéro d'acquittement cumulatif envoie-t-il ?
 
 > [!success]- Correction
 > **Ack = 4001** : il a tout reçu en séquence jusqu'à l'octet 4000, il attend le 4001.
 
-> [!question] Question b
+> [!note] Question b
 > Combien de segments manquent ? Lesquels ?
 
 > [!success]- Correction
@@ -273,7 +273,7 @@ tags:
 > - octets **4001 à 5460** ($5460 - 4001 + 1 = 1460$)
 > - octets **8381 à 9840** ($9840 - 8381 + 1 = 1460$)
 
-> [!question] Question c
+> [!note] Question c
 > Sans SACK, que sait l'émetteur après un timeout ? Quelles sont ses deux stratégies possibles, et leurs inconvénients ?
 
 > [!success]- Correction
@@ -281,7 +281,7 @@ tags:
 > 1. **Ne retransmettre que le segment 4001** : il ne découvre le 2ᵉ trou qu'au RTT suivant (nouvel Ack = 8381) → **lent** quand il y a plusieurs pertes.
 > 2. **Retransmettre tout depuis 4001** : il renvoie des données **déjà reçues** → **gaspillage** de bande passante.
 
-> [!question] Question d
+> [!note] Question d
 > Écrire les blocs SACK correspondants. Quelle option doit avoir été échangée au handshake pour pouvoir les utiliser ?
 
 > [!success]- Correction
@@ -291,7 +291,7 @@ tags:
 >
 > (Le 2ᵉ nombre est l'octet **qui suit** le dernier reçu.) L'option **SACK-Permitted** (SACK_PERM) doit avoir été annoncée dans les SYN.
 
-> [!question] Question e
+> [!note] Question e
 > Avec SACK, que peut faire l'émetteur ?
 
 > [!success]- Correction
@@ -301,17 +301,17 @@ tags:
 
 ## Exercice 6 : Synthèse : chronologie complète
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Un client ouvre une connexion vers un serveur (RTT 50 ms, MSS 1460 B, cwnd initiale = 1 MSS, ssthresh initial très grand, lien de 10 Mbit/s au goulot) et télécharge 2 MB. On adopte le modèle simplifié suivant : 1 RTT pour l'établissement de la connexion (la requête part avec l'ACK du handshake) ; pendant le démarrage lent, le serveur émet cwnd segments par RTT ; dès que cwnd atteint le BDP, il émet au débit du lien.
 
-> [!question] Question a
+> [!note] Question a
 > Combien de segments compte le transfert ?
 
 > [!success]- Correction
 > Hypothèse : 2 MB = $2 \times 10^6$ octets.
 > $2\,000\,000 / 1460 \approx 1369{,}9$, soit **1370 segments**.
 
-> [!question] Question b
+> [!note] Question b
 > Combien de RTT dure le démarrage lent avant que cwnd n'atteigne le BDP du chemin ? Combien de segments ont été émis pendant cette phase ?
 
 > [!success]- Correction
@@ -319,7 +319,7 @@ tags:
 > Slow Start : 1, 2, 4, 8, 16, 32 segments → **6 RTT**, et au 7ᵉ RTT cwnd = 64 ≥ 43 : on émet alors au débit du lien.
 > Segments émis pendant le Slow Start : $1+2+4+8+16+32 = \mathbf{63}$.
 
-> [!question] Question c
+> [!note] Question c
 > Estimer la durée totale du transfert.
 
 > [!success]- Correction
@@ -329,14 +329,14 @@ tags:
 >
 > $$T \approx 0{,}05 + 0{,}30 + 1{,}527 \approx \mathbf{1{,}88\ s}$$
 
-> [!question] Question d
+> [!note] Question d
 > Comparer à la durée « idéale » (débit plein dès le premier octet). Quel est le surcoût, en pourcentage ?
 
 > [!success]- Correction
 > Idéal : $\dfrac{2\times10^6 \times 8}{10^7} = \mathbf{1{,}6\ s}$.
 > Surcoût : $\dfrac{1{,}877 - 1{,}6}{1{,}6} \approx \mathbf{17\ \%}$ (le handshake et le Slow Start coûtent ≈ 0,28 s).
 
-> [!question] Question e
+> [!note] Question e
 > Refaire le calcul avec une fenêtre initiale de 10 MSS. Proposer une autre façon de réduire le surcoût lorsque le client télécharge plusieurs fichiers successifs.
 
 > [!success]- Correction

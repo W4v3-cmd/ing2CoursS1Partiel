@@ -21,13 +21,13 @@ tags:
 
 ### Exercice 1.1 : dB et dBm
 
-> [!question] Question 1
+> [!note] Question 1
 > Un signal est émis avec une puissance de 10 mW et reçu avec 0.5 mW. Calculer l'atténuation en décibels.
 
 > [!success]- Correction
 > $$A = 10\log_{10}\frac{P_e}{P_r} = 10\log_{10}\frac{10}{0{,}5} = 10\log_{10}20 \approx \mathbf{13{,}0\ dB}$$
 
-> [!question] Question 2
+> [!note] Question 2
 > Soit la liaison suivante. Calculer la puissance reçue en dBm puis en mW.
 >
 > | Élément | Valeur |
@@ -46,7 +46,7 @@ tags:
 
 ### Exercice 1.2 : Codages en ligne
 
-> [!question] Énoncé
+> [!note] Énoncé
 > On transmet la suite binaire suivante : 1 0 0 1 1 0 1, à 1 Mbits/s.
 > 1. Tracer le chronogramme NRZ (1 → +V, 0 → −V).
 > 2. Tracer le chronogramme Manchester (convention IEEE 802.3 : 0 = haut→bas, 1 = bas→haut, transition au milieu du bit).
@@ -76,12 +76,12 @@ tags:
 
 ### Exercice 1.3 : Lecture d'un signal modulé
 
-> [!question] Énoncé
+> [!note] Énoncé
 > On transmet la séquence binaire suivante 011010001101011 avec le signal analogique suivant :
 >
 > ![[TD1 - Ex1.3 signal modulé.png]]
 
-> [!question] Question 1
+> [!note] Question 1
 > Quel est le procédé de modulation utilisé par ce modem ?
 
 > [!success]- Correction
@@ -89,14 +89,14 @@ tags:
 >
 > C'est une modulation **combinée amplitude + phase**. D'un intervalle à l'autre, l'amplitude change (crêtes à A2, A3 ou A4) **et** la phase aussi : certains intervalles commencent en montant, d'autres en descendant (déphasage de 180°). Cela donne 4 amplitudes × 2 phases = **8 états**.
 
-> [!question] Question 2
+> [!note] Question 2
 > Combien de bits sont transmis par moment élémentaire ?
 
 > [!success]- Correction
 > $V = 8 \Rightarrow n = \log_2 8 = \mathbf{3\ bits}$.
 > Contrôle : 15 bits / 5 symboles = 3 ✔︎. Les symboles sont 011 · 010 · 001 · 101 · 011 ; le 1er et le 5e sont identiques, et sur le graphe le 1er et le 5e intervalle ont bien la même forme.
 
-> [!question] Question 3
+> [!note] Question 3
 > Quel est le débit binaire ?
 
 > [!success]- Correction
@@ -105,13 +105,13 @@ tags:
 
 ### Exercice 1.4 : Valence, rapidité, débit
 
-> [!question] Question 1
+> [!note] Question 1
 > Un émetteur envoie 500 symboles en 2 secondes. Quelle est sa rapidité de modulation ?
 
 > [!success]- Correction
 > $R = \dfrac{k}{T} = \dfrac{500}{2} = \mathbf{250\ Bd}$
 
-> [!question] Question 2
+> [!note] Question 2
 > Une modulation utilise 16 états distincts.
 > a) Quelle est sa valence ?
 > b) Combien de bits représente chaque symbole ?
@@ -120,7 +120,7 @@ tags:
 > a) Valence = nombre d'états = **16**.
 > b) $\log_2 16 = \mathbf{4\ bits}$ par symbole.
 
-> [!question] Question 3
+> [!note] Question 3
 > On veut un débit de 9600 bit/s avec une valence de 4.
 > - Quelle rapidité de modulation faut-il ?
 > - Quelle est alors la durée d'un symbole (moment élémentaire) ?
@@ -129,7 +129,7 @@ tags:
 > $R = \dfrac{D}{\log_2 V} = \dfrac{9600}{2} = \mathbf{4800\ Bd}$
 > $\Delta = \dfrac{1}{R} = \dfrac{1}{4800} \approx \mathbf{208\ µs}$
 
-> [!question] Question 4
+> [!note] Question 4
 > Sur une fibre, on module à 100 MBd avec une valence de 4.
 > - Quel est le débit binaire ?
 > - Combien de temps faut-il pour transmettre un fichier de 50 Mo ? (1 octet = 8 bits, 1 Mo = 8 Mbit)
@@ -144,7 +144,7 @@ tags:
 
 ### Exercice 2.1 : Un paquet, deux routeurs
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une machine A envoie un paquet de 1250 B à une machine B via deux routeurs. Les trois liens ont pour caractéristiques :
 >
 > | Lien | Débit | Longueur |
@@ -155,7 +155,7 @@ tags:
 >
 > Vitesse de propagation 2 × 10⁸ m/s en fibre, 2.3 × 10⁸ m/s en cuivre. Le délai de traitement vaut 50 µs par routeur, le réseau est vide.
 
-> [!question] Question a
+> [!note] Question a
 > Calculer les trois délais de transmission et les trois délais de propagation.
 
 > [!success]- Correction
@@ -167,20 +167,20 @@ tags:
 > | R1 → R2 | $10^4 / 10^7$ = **1 ms** | $5\times10^5 / (2\times10^8)$ = **2,5 ms** |
 > | R2 → B | $10^4 / 10^9$ = **10 µs** | $100 / (2{,}3\times10^8)$ ≈ **0,43 µs** |
 
-> [!question] Question b
+> [!note] Question b
 > En déduire le délai de bout en bout pour ce paquet unique.
 
 > [!success]- Correction
 > Store-and-forward : on additionne tout, plus 2 × 50 µs de traitement.
 > $$T = (100 + 1000 + 10) + (10 + 2500 + 0{,}43) + 100 \approx \mathbf{3{,}72\ ms}$$
 
-> [!question] Question c
+> [!note] Question c
 > Quelle composante domine, pourquoi ?
 
 > [!success]- Correction
 > Ce qui domine : la **propagation sur R1 → R2** (2,5 ms, 67 % du total, à cause des 500 km), puis la **transmission sur R1 → R2** (1 ms, lien le plus lent). Les autres termes sont négligeables.
 
-> [!question] Question d
+> [!note] Question d
 > On remplace le lien central par un lien à 100 Mbit/s. Quel est le nouveau délai ? Le gain est-il proportionnel ?
 
 > [!success]- Correction
@@ -190,24 +190,24 @@ tags:
 
 ### Exercice 2.2 : 200 paquets à la suite
 
-> [!question] Énoncé
+> [!note] Énoncé
 > On reprend la topologie de l'exercice 2.1, mais A envoie maintenant **200 paquets** consécutifs de 1250 B.
 
-> [!question] Question a
+> [!note] Question a
 > Calculer le temps total jusqu'à la réception complète du 200ᵉ paquet.
 
 > [!success]- Correction
 > Les paquets se suivent en **pipeline** : pendant que R1 envoie le paquet 1 vers R2, A envoie déjà le paquet 2. Le lien le plus lent (R1 → R2, 1 ms par paquet) impose le rythme. Le 1er paquet arrive après 3,72 ms, puis il en arrive un toutes les 1 ms :
 > $$T_{200} = T_1 + 199 \times 1\ \text{ms} = 3{,}72 + 199 \approx \mathbf{202{,}7\ ms}$$
 
-> [!question] Question b
+> [!note] Question b
 > Quel est le débit utile moyen perçu par B ?
 
 > [!success]- Correction
 > $$\frac{200 \times 10\,000\ \text{bits}}{0{,}2027\ \text{s}} \approx \mathbf{9{,}87\ Mbit/s}$$
 > C'est presque le débit du goulot (10 Mbit/s).
 
-> [!question] Question c
+> [!note] Question c
 > Comparer au débit qu'on obtiendrait en multipliant simplement 200× le résultat de l'exercice 2.1. Commenter.
 
 > [!success]- Correction
@@ -215,24 +215,24 @@ tags:
 
 ### Exercice 2.3 : Liaison asynchrone RS-232
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une liaison série asynchrone (type RS-232) transmet à 9600 bit/s. Chaque caractère est encadré selon le format 1 bit de start, 8 bits de données, 1 bit de parité, 1 bit de stop.
 
-> [!question] Question 1
+> [!note] Question 1
 > Calculer la durée d'un bit, puis la durée de transmission d'un caractère.
 
 > [!success]- Correction
 > Bit : $\dfrac{1}{9600} \approx \mathbf{104{,}2\ µs}$.
 > Un caractère = 1 start + 8 données + 1 parité + 1 stop = **11 bits**, soit $11 \times 104{,}2 \approx \mathbf{1{,}146\ ms}$.
 
-> [!question] Question 2
+> [!note] Question 2
 > En déduire le débit utile (données seules) et le rendement de la liaison.
 
 > [!success]- Correction
 > Rendement $\eta = \dfrac{8}{11} \approx \mathbf{72{,}7\ \%}$.
 > Débit utile $= 9600 \times \dfrac{8}{11} \approx \mathbf{6982\ bit/s}$.
 
-> [!question] Question 3
+> [!note] Question 3
 > Combien de temps faut-il pour transmettre un fichier de 1 kio (1024 octets) ? Comparer avec une liaison synchrone au même débit (surcoût de trame négligé).
 
 > [!success]- Correction
@@ -242,18 +242,18 @@ tags:
 
 ### Exercice 2.4 : Satellite
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Un satellite situé à 36000 km de la surface de la Terre fait le relais entre deux stations terrestres comme illustré dans la figure. La vitesse de propagation de l'information entre le satellite et une station terrestre est égale à celle de la lumière, à savoir 3 × 10⁸ m/s. On suppose qu'une des deux stations émet un message vers l'autre station de taille 800 bits et avec un débit binaire de 64 Kbits/s.
 >
 > ![[TD1 - Ex2.4 satellite.png]]
 
-> [!question] Question 1
+> [!note] Question 1
 > Calculez le temps de transmission du message.
 
 > [!success]- Correction
 > $T_{trans} = \dfrac{800}{64\,000} = \mathbf{12{,}5\ ms}$
 
-> [!question] Question 2
+> [!note] Question 2
 > Calculez le temps de transfert.
 
 > [!success]- Correction
@@ -267,26 +267,26 @@ tags:
 > [!tip] Rappel
 > $C = W\log_2(1 + S/N)$, avec S/N **converti en rapport** : $S/N = 10^{(S/N)_{dB}/10}$.
 
-> [!question] Question 1
+> [!note] Question 1
 > Une ligne téléphonique a une bande passante de 3000 Hz et un rapport signal/bruit de 20 dB. Quelle est la capacité maximale théorique de la voie en bps ?
 
 > [!success]- Correction
 > 20 dB → 100. $C = 3000\log_2 101 \approx \mathbf{19{,}97\ kbit/s}$ (≈ 20 kbit/s).
 
-> [!question] Question 2
+> [!note] Question 2
 > Quelle est la capacité d'une ligne pour téléimprimeur de largeur de bande de 300 Hz et un rapport signal/bruit de 3 dB ?
 
 > [!success]- Correction
 > 3 dB → ≈ 2. $C = 300\log_2 3 \approx \mathbf{475\ bit/s}$.
 
-> [!question] Question 3
+> [!note] Question 3
 > Le rapport signal sur bruit d'une voie de transmission est de 30 dB, sa largeur de bande est de 2 MHz. Quelle est approximativement la capacité de cette voie ?
 
 > [!success]- Correction
 > 30 dB → 1000. $C = 2\times10^6\log_2 1001 \approx \mathbf{19{,}9\ Mbit/s}$ (≈ 20 Mbit/s).
 > Astuce : $\log_2 1001 \approx \log_2 1024 = 10$, donc $C \approx 10W$.
 
-> [!question] Question 4
+> [!note] Question 4
 > Quelle est la capacité d'une ligne dont la bande passante est de 175 kHz et un rapport signal/bruit de 17 dB ?
 
 > [!success]- Correction
@@ -294,14 +294,14 @@ tags:
 
 ### Exercice 2.6 : Dimensionner un modem
 
-> [!question] Question 1
+> [!note] Question 1
 > Combien de bits par signal devra avoir un modem afin de transmettre à 28800 bps sur une ligne téléphonique de bande passante de 3000 Hz ?
 
 > [!success]- Correction
 > Nyquist : $D = 2W\log_2 V$, donc $\log_2 V = \dfrac{28\,800}{2 \times 3000} = 4{,}8$.
 > Un nombre de bits est entier : il faut **5 bits par signal** ($V = 32$ états).
 
-> [!question] Question 2
+> [!note] Question 2
 > Quel devra être le rapport signal sur bruit minimum pour que cette ligne puisse transmettre à 28800 bps ?
 
 > [!success]- Correction
@@ -310,17 +310,17 @@ tags:
 
 ### Exercice 2.7 : Image TV
 
-> [!question] Énoncé
+> [!note] Énoncé
 > Une image TV numérisée doit être transmise à partir d'une source qui utilise une matrice d'affichage de 640x880 pixels, chacun des pixels pouvant prendre 256 valeurs d'intensité différentes de niveau de gris. On suppose que 30 images sont envoyées par seconde.
 
-> [!question] Question 1
+> [!note] Question 1
 > Quel est le débit D de la source en Mb/s ?
 
 > [!success]- Correction
 > 256 niveaux de gris = 8 bits par pixel.
 > $$D = 640 \times 880 \times 8 \times 30 = 135\,168\,000\ \text{bit/s} \approx \mathbf{135{,}2\ Mbit/s}$$
 
-> [!question] Question 2
+> [!note] Question 2
 > L'image TV est transmise sur une voie de largeur de bande 12 MHz et un rapport signal/bruit de 35 dB. Déterminer la capacité de la voie.
 
 > [!success]- Correction
@@ -328,7 +328,7 @@ tags:
 > $$C = 12\times10^6 \times \log_2 3163 \approx 12\times10^6 \times 11{,}63 \approx \mathbf{139{,}5\ Mbit/s}$$
 > $D < C$ : la transmission **est possible**, de justesse.
 
-> [!question] Question 3
+> [!note] Question 3
 > Déterminer le débit pour une image couleur.
 
 > [!success]- Correction
