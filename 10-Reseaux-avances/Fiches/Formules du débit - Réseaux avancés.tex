@@ -1,0 +1,66 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[landscape,margin=1.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.9}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\pagestyle{empty}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Les 7 formules du débit --- Réseaux avancés}\\[2pt]
+{\small CY Tech ING2 · TD1 (Performances) et TD2 (TCP avancé)}
+\end{center}
+
+\vspace{4pt}
+\rowcolors{2}{blue!4}{white}
+\begin{tabular}{@{}C{0.6cm} L{3.6cm} C{5.2cm} L{6.6cm} L{7.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Nom} & \textbf{Formule} & \textbf{Variables} & \textbf{Exemple (TD)} \\
+\midrule
+\multicolumn{5}{@{}l}{\cellcolor{blue!15}\textbf{A. Le débit qu'on produit}} \\
+1 & Débit binaire d'un modem & $D = R \cdot \log_2 V$ &
+$R$ : rapidité de modulation (Bd) ; $V$ : valence (nombre d'états) &
+TD1 ex.\,1.4 : $100\ \text{MBd} \times \log_2 4 = 200\ \text{Mbit/s}$ \\
+2 & Débit d'une source / débit moyen & $D = \dfrac{\text{quantité de bits}}{\text{durée}}$ &
+bits émis (ou reçus) pendant la durée considérée &
+TD1 ex.\,2.7 : $640 \times 880 \times 8 \times 30 \approx 135\ \text{Mbit/s}$ \\
+3 & Débit utile & $D_u = D \cdot \eta$, \quad $\eta = \dfrac{\text{bits de données}}{\text{bits envoyés}}$ &
+$\eta$ : rendement (on retire start, stop, parité, en-têtes) &
+TD1 ex.\,2.3 : $9600 \times \tfrac{8}{11} \approx 6982\ \text{bit/s}$ \\
+\midrule
+\multicolumn{5}{@{}l}{\cellcolor{blue!15}\textbf{B. Le débit maximum que permet la ligne}} \\
+4 & Nyquist (canal sans bruit) & $D_{\max} = 2W \cdot \log_2 V$ &
+$W = f_{\max} - f_{\min}$ : bande passante (Hz) ; $R_{\max} = 2W$ &
+TD1 ex.\,2.6 : $28\,800 = 2 \times 3000 \times \log_2 V \Rightarrow 5$ bits \\
+5 & Shannon (canal bruité) & $C = W \cdot \log_2\!\left(1 + \dfrac{S}{N}\right)$ &
+$\dfrac{S}{N}$ en \textbf{rapport} : $\dfrac{S}{N} = 10^{\,(S/N)_{dB}/10}$ &
+TD1 ex.\,2.5 : $3000 \log_2(1 + 100) \approx 20\ \text{kbit/s}$ \\
+\midrule
+\multicolumn{5}{@{}l}{\cellcolor{blue!15}\textbf{C. Le débit qu'obtient TCP}} \\
+6 & Limite par la fenêtre & $D \leq \dfrac{W_{fen}}{RTT}$ &
+$W_{fen}$ : fenêtre (octets $\times 8$) ; $RTT$ : aller-retour (s) &
+TD2 ex.\,2 : $\dfrac{65\,535 \times 8}{0{,}08} \approx 6{,}55\ \text{Mbit/s}$ \\
+7 & Envoyer et attendre & $D = \dfrac{MSS}{RTT}$ &
+cas 6 avec une fenêtre d'un seul segment &
+TD2 ex.\,2 : $\dfrac{1460 \times 8}{0{,}08} = 146\ \text{kbit/s}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\begin{tcolorbox}[colback=orange!8,colframe=orange!70!black,boxrule=0.5pt,left=5pt,right=5pt,top=3pt,bottom=3pt]
+\textbf{Quelle formule choisir ?} \quad
+bauds / valence $\to$ \textbf{1} \quad · \quad données par seconde $\to$ \textbf{2} \quad · \quad start, stop, parité $\to$ \textbf{3} \quad · \quad bande passante sans bruit $\to$ \textbf{4} \quad · \quad signal/bruit $\to$ \textbf{5} \quad · \quad fenêtre, RTT, TCP $\to$ \textbf{6} ou \textbf{7}\\[3pt]
+\textbf{Réflexes :} vérifier $D \leq C$ (TD1 ex.\,2.6 et 2.7) \quad · \quad octets $\times 8$ = bits \quad · \quad $\log_2 x = \dfrac{\ln x}{\ln 2}$ \quad · \quad pour saturer un lien : $W_{fen} \geq BDP = D_{lien} \times RTT$
+\end{tcolorbox}
+
+\end{document}
