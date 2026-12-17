@@ -168,10 +168,24 @@ tags:
 > b) Indiquer la phase à chaque instant.
 
 > [!success]- Correction
-> 📐 **Formule :** Slow Start ($cwnd < ssthresh$) : $cwnd \times 2$ par RTT ; Congestion Avoidance : $cwnd + 1$ par RTT
-> 3 ACK dupliqués : $ssthresh = \lfloor cwnd/2 \rfloor$, $cwnd = ssthresh$ ; timeout : $ssthresh = cwnd/2$, $cwnd = 1$
+> 📐 **Formules : les 4 règles à appliquer à chaque RTT**
+>
+> | Situation | Nouvelle cwnd | ssthresh |
+> |---|---|---|
+> | **Slow Start** (tant que $cwnd < ssthresh$) | $cwnd \times 2$ | inchangé |
+> | **Congestion Avoidance** (dès que $cwnd \geq ssthresh$) | $cwnd + 1$ | inchangé |
+> | **3 ACK dupliqués** | $cwnd = ssthresh$ | $ssthresh = \lfloor cwnd / 2 \rfloor$ |
+> | **Timeout** | $cwnd = 1$ | $ssthresh = \lfloor cwnd / 2 \rfloor$ |
+>
+> En cas de perte, on calcule **d'abord** le nouveau ssthresh avec l'ancienne cwnd, **puis** la nouvelle cwnd.
+>
 > 🔢 **Calcul :**
-> Conventions (à écrire sur ta copie) : la valeur du tableau est la cwnd **utilisée pendant** le RTT ; en Slow Start, cwnd double à chaque RTT sans dépasser ssthresh ; la nouvelle valeur après une perte s'applique au RTT suivant ; ssthresh est arrondi à l'entier inférieur.
+> Conventions (à écrire sur ta copie) :
+> - la valeur du tableau est la cwnd **utilisée pendant** le RTT ;
+> - en Slow Start, cwnd double mais **ne dépasse pas** ssthresh ;
+> - après une perte, la nouvelle valeur s'applique **au RTT suivant** ;
+> - ssthresh est arrondi à l'entier inférieur.
+>
 >
 > | RTT | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 > |---|---|---|---|---|---|---|---|---|---|---|
@@ -223,7 +237,10 @@ tags:
 > Quelle quantité totale de données a été émise entre le RTT 1 et le RTT 20, avec un MSS de 1460 B ?
 
 > [!success]- Correction
-> 📐 **Formule :** $Q = \left(\sum cwnd\right) \times MSS$
+> 📐 **Formule :**
+> $$Q = \left(\sum_{\text{RTT}} cwnd\right) \times MSS$$
+> (on additionne les cwnd de chaque RTT, puis on multiplie par la taille d'un segment)
+>
 > 🔢 **Calcul :**
 > Somme des cwnd :
 > $$1+2+4+8+16+17+18+19+9+10+11+12+13+14+1+2+4+7+8+9 = \mathbf{185\ segments}$$
@@ -233,7 +250,10 @@ tags:
 > Quelle est la fenêtre effectivement utilisée par l'émetteur si le récepteur n'annonce plus que 10 MSS ? Quel mécanisme limite alors le débit ?
 
 > [!success]- Correction
-> 📐 **Formule :** $W_{eff} = \min(cwnd,\ rwnd)$
+> 📐 **Formule :**
+> $$W_{eff} = \min(cwnd,\ rwnd)$$
+> (cwnd = fenêtre de congestion, rwnd = fenêtre annoncée par le récepteur)
+>
 > 🔢 **Calcul :**
 > Fenêtre effective = **min(cwnd, 10 MSS)**. Dès que cwnd dépasse 10 (RTT 5 à 8 et 11 à 14), l'émetteur n'envoie que **10 MSS** par RTT.
 > C'est le **contrôle de flux** (fenêtre annoncée par le récepteur, qui protège ses tampons) qui limite, et non plus le contrôle de congestion (cwnd).
@@ -249,7 +269,14 @@ tags:
 > La perte est détectée par 3 ACK dupliqués. Donner ssthresh et cwnd juste après, puis après deux ACK dupliqués supplémentaires, puis après l'ACK qui acquitte de nouvelles données.
 
 > [!success]- Correction
-> 📐 **Formule :** $ssthresh = cwnd/2$ ; $cwnd = ssthresh + 3$ ; $+1$ par ACK dupliqué ; à l'ACK de nouvelles données : $cwnd = ssthresh$
+> 📐 **Formules : Fast Retransmit + Fast Recovery**
+>
+> | Moment | ssthresh | cwnd |
+> |---|---|---|
+> | 3ᵉ ACK dupliqué | $cwnd / 2$ | $ssthresh + 3$ |
+> | chaque ACK dupliqué en plus | inchangé | $cwnd + 1$ |
+> | ACK de nouvelles données | inchangé | $ssthresh$ |
+>
 > 🔢 **Calcul :**
 > Fast Retransmit + Fast Recovery (algorithme du cours) :
 > - Au 3ᵉ ACK dupliqué : ssthresh = 40/2 = **20** ; on retransmet le segment perdu ; cwnd = ssthresh + 3 = **23**
@@ -260,7 +287,9 @@ tags:
 > Même question si la perte est détectée par timeout.
 
 > [!success]- Correction
-> 📐 **Formule :** $ssthresh = cwnd/2$ ; $cwnd = 1$
+> 📐 **Formules : timeout**
+> $$ssthresh = \frac{cwnd}{2} \qquad cwnd = 1$$
+>
 > 🔢 **Calcul :**
 > ssthresh = 40/2 = **20**, cwnd = **1 MSS** → retour en **Slow Start**. On retransmet à partir du segment perdu. (Il n'y a pas d'ACK dupliqués à compter dans ce cas.)
 
@@ -268,7 +297,11 @@ tags:
 > Combien de RTT faut-il, dans chaque cas, pour revenir à cwnd = 40 ? On supposera ssthresh atteint puis croissance linéaire.
 
 > [!success]- Correction
-> 📐 **Formule :** Slow Start : $\times 2$ par RTT jusqu'à ssthresh ; puis $+1$ par RTT : nb de RTT $= cwnd_{cible} - ssthresh$
+> 📐 **Formules**
+> - Slow Start : $cwnd \times 2$ par RTT, jusqu'à atteindre ssthresh
+> - Congestion Avoidance : $cwnd + 1$ par RTT, donc
+> $$\text{nb de RTT} = cwnd_{cible} - ssthresh$$
+>
 > 🔢 **Calcul :**
 > - **3 ACK dupliqués** : on repart de 20, +1 par RTT → **20 RTT**.
 > - **Timeout** : Slow Start 1 → 2 → 4 → 8 → 16 → 20 (plafonné à ssthresh) = **5 RTT**, puis 20 → 40 en linéaire = **20 RTT**, soit **25 RTT**.
