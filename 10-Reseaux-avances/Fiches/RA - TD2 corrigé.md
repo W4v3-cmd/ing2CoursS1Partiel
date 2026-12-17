@@ -43,6 +43,8 @@ tags:
 > Estimer le RTT du chemin. Justifier le choix des trames utilisées.
 
 > [!success]- Correction
+> 📐 **Formule :** $RTT = t_{\text{réponse reçue}} - t_{\text{demande envoyée}}$ (colonne Time, même côté)
+> 🔢 **Calcul :**
 > **RTT ≈ 24 ms.**
 > - Trames 1 → 2 : 0,024118 s ≈ **24,1 ms** (le client envoie, le serveur répond).
 > - Trames 4 → 5 : 0,048901 − 0,024455 ≈ **24,4 ms** (confirmation).
@@ -71,6 +73,8 @@ tags:
 > L'option Window Scale WS=128 indique que le champ Window doit être multiplié par 128 (soit un décalage de 7 bits). Quelle est la fenêtre de réception réellement annoncée par le serveur dans la trame 5 ? Pourquoi cette option est-elle nécessaire ?
 
 > [!success]- Correction
+> 📐 **Formule :** $W = Win \times 2^{WS}$ (ici le facteur $2^{WS}$ vaut 128)
+> 🔢 **Calcul :**
 > $W = 506 \times 128 = \mathbf{64\,768\ octets}$
 > (Les Win des SYN, 64 240 et 65 160, ne sont **pas** multipliées : le facteur ne s'applique qu'après le handshake.)
 >
@@ -80,6 +84,8 @@ tags:
 > Que vaut le champ Ack de la trame 5, et pourquoi 518 ?
 
 > [!success]- Correction
+> 📐 **Formule :** $Ack = Seq + Len$ (numéro du prochain octet attendu)
+> 🔢 **Calcul :**
 > **Ack = 518** = numéro du **prochain octet attendu** par le serveur.
 > La trame 4 contenait les octets **1 à 517** du client (Seq = 1, Len = 517). Le serveur les a tous reçus, il attend donc l'octet $1 + 517 = 518$.
 
@@ -94,6 +100,8 @@ tags:
 > Avec le principe « envoyer et attendre » (un segment, puis attente de l'ACK), quel débit obtiendrait-on ?
 
 > [!success]- Correction
+> 📐 **Formule :** $D = \dfrac{MSS}{RTT}$ (MSS en bits, RTT en s)
+> 🔢 **Calcul :**
 > Un segment de 1460 octets par RTT :
 > $$D = \frac{1460 \times 8}{0{,}08} = \mathbf{146\ kbit/s}$$
 > Soit **0,15 %** du lien à 100 Mbit/s. (En ajoutant le temps de transmission du segment, 117 µs, on trouve 145,8 kbit/s : négligeable.)
@@ -102,6 +110,8 @@ tags:
 > Calculer le BDP en octets et en segments.
 
 > [!success]- Correction
+> 📐 **Formule :** $BDP = D_{lien} \times RTT$ ; en segments : $\dfrac{BDP}{MSS}$
+> 🔢 **Calcul :**
 > $$BDP = 100\times10^6 \times 0{,}08 = 8 \times 10^6\ \text{bits} = \mathbf{1\,000\,000\ octets}$$
 > En segments : $1\,000\,000 / 1460 \approx 684{,}9$, soit **685 segments**.
 
@@ -109,12 +119,16 @@ tags:
 > Quelle fenêtre annoncée minimale permet de saturer le lien ?
 
 > [!success]- Correction
+> 📐 **Formule :** $D = \dfrac{W}{RTT} \geq D_{lien} \Rightarrow W \geq D_{lien} \times RTT = BDP$
+> 🔢 **Calcul :**
 > Il faut $W / RTT \geq 100$ Mbit/s, donc $W \geq BDP$ : **W ≥ 1 000 000 octets** (≈ 1 Mo, 685 segments).
 
 > [!question] Question d
 > Le serveur annonce Win=65535 sans Window Scale. Quel débit obtient-on ?
 
 > [!success]- Correction
+> 📐 **Formule :** $D = \dfrac{W}{RTT}$ (W en bits, RTT en s)
+> 🔢 **Calcul :**
 > 65 535 est la **plus grande fenêtre possible sans Window Scale** : le champ Win fait 16 bits, et $2^{16} - 1 = 65\,535$.
 > $$D = \frac{65\,535 \times 8}{0{,}08} \approx \mathbf{6{,}55\ Mbit/s}$$
 > Seulement **6,5 %** du lien : c'est la fenêtre qui limite, pas le lien.
@@ -123,6 +137,8 @@ tags:
 > Le SYN annonce WS=7 (facteur 2⁷). Quel est le facteur d'échelle ? Quelle fenêtre maximale devient possible ?
 
 > [!success]- Correction
+> 📐 **Formule :** facteur $= 2^{WS}$ ; $W_{max} = 65\,535 \times 2^{WS}$
+> 🔢 **Calcul :**
 > Facteur $2^7 = \mathbf{128}$.
 > **D'où vient 65 535 ?** Le champ Win de l'en-tête TCP fait **16 bits**. La plus grande valeur qu'on peut y écrire est $2^{16} - 1 = 65\,536 - 1 = 65\,535$ (on compte de 0 à 65 535).
 > Avec Window Scale, on écrit toujours au plus 65 535 dans Win, mais le récepteur le multiplie par 128. La plus grande fenêtre possible est donc :
@@ -132,6 +148,8 @@ tags:
 > En négligeant le démarrage lent, combien de temps dure le transfert dans le cas d) et dans le cas e) ?
 
 > [!success]- Correction
+> 📐 **Formule :** $T = \dfrac{\text{taille (bits)}}{D}$
+> 🔢 **Calcul :**
 > Hypothèse : 10 MB = $10 \times 10^6$ octets = **80 Mbit** (écris-la sur ta copie).
 > - Cas d) : $80 / 6{,}55 \approx \mathbf{12{,}2\ s}$
 > - Cas e) : $80 / 100 = \mathbf{0{,}8\ s}$
@@ -150,6 +168,9 @@ tags:
 > b) Indiquer la phase à chaque instant.
 
 > [!success]- Correction
+> 📐 **Formule :** Slow Start ($cwnd < ssthresh$) : $cwnd \times 2$ par RTT ; Congestion Avoidance : $cwnd + 1$ par RTT
+> 3 ACK dupliqués : $ssthresh = \lfloor cwnd/2 \rfloor$, $cwnd = ssthresh$ ; timeout : $ssthresh = cwnd/2$, $cwnd = 1$
+> 🔢 **Calcul :**
 > Conventions (à écrire sur ta copie) : la valeur du tableau est la cwnd **utilisée pendant** le RTT ; en Slow Start, cwnd double à chaque RTT sans dépasser ssthresh ; la nouvelle valeur après une perte s'applique au RTT suivant ; ssthresh est arrondi à l'entier inférieur.
 >
 > | RTT | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -202,6 +223,8 @@ tags:
 > Quelle quantité totale de données a été émise entre le RTT 1 et le RTT 20, avec un MSS de 1460 B ?
 
 > [!success]- Correction
+> 📐 **Formule :** $Q = \left(\sum cwnd\right) \times MSS$
+> 🔢 **Calcul :**
 > Somme des cwnd :
 > $$1+2+4+8+16+17+18+19+9+10+11+12+13+14+1+2+4+7+8+9 = \mathbf{185\ segments}$$
 > $$185 \times 1460 = \mathbf{270\,100\ octets} \approx 270\ \text{ko}$$
@@ -210,6 +233,8 @@ tags:
 > Quelle est la fenêtre effectivement utilisée par l'émetteur si le récepteur n'annonce plus que 10 MSS ? Quel mécanisme limite alors le débit ?
 
 > [!success]- Correction
+> 📐 **Formule :** $W_{eff} = \min(cwnd,\ rwnd)$
+> 🔢 **Calcul :**
 > Fenêtre effective = **min(cwnd, 10 MSS)**. Dès que cwnd dépasse 10 (RTT 5 à 8 et 11 à 14), l'émetteur n'envoie que **10 MSS** par RTT.
 > C'est le **contrôle de flux** (fenêtre annoncée par le récepteur, qui protège ses tampons) qui limite, et non plus le contrôle de congestion (cwnd).
 
@@ -224,6 +249,8 @@ tags:
 > La perte est détectée par 3 ACK dupliqués. Donner ssthresh et cwnd juste après, puis après deux ACK dupliqués supplémentaires, puis après l'ACK qui acquitte de nouvelles données.
 
 > [!success]- Correction
+> 📐 **Formule :** $ssthresh = cwnd/2$ ; $cwnd = ssthresh + 3$ ; $+1$ par ACK dupliqué ; à l'ACK de nouvelles données : $cwnd = ssthresh$
+> 🔢 **Calcul :**
 > Fast Retransmit + Fast Recovery (algorithme du cours) :
 > - Au 3ᵉ ACK dupliqué : ssthresh = 40/2 = **20** ; on retransmet le segment perdu ; cwnd = ssthresh + 3 = **23**
 > - Après 2 ACK dupliqués de plus : cwnd = 23 + 2 = **25**
@@ -233,12 +260,16 @@ tags:
 > Même question si la perte est détectée par timeout.
 
 > [!success]- Correction
+> 📐 **Formule :** $ssthresh = cwnd/2$ ; $cwnd = 1$
+> 🔢 **Calcul :**
 > ssthresh = 40/2 = **20**, cwnd = **1 MSS** → retour en **Slow Start**. On retransmet à partir du segment perdu. (Il n'y a pas d'ACK dupliqués à compter dans ce cas.)
 
 > [!question] Question c
 > Combien de RTT faut-il, dans chaque cas, pour revenir à cwnd = 40 ? On supposera ssthresh atteint puis croissance linéaire.
 
 > [!success]- Correction
+> 📐 **Formule :** Slow Start : $\times 2$ par RTT jusqu'à ssthresh ; puis $+1$ par RTT : nb de RTT $= cwnd_{cible} - ssthresh$
+> 🔢 **Calcul :**
 > - **3 ACK dupliqués** : on repart de 20, +1 par RTT → **20 RTT**.
 > - **Timeout** : Slow Start 1 → 2 → 4 → 8 → 16 → 20 (plafonné à ssthresh) = **5 RTT**, puis 20 → 40 en linéaire = **20 RTT**, soit **25 RTT**.
 
@@ -266,12 +297,16 @@ tags:
 > Quel numéro d'acquittement cumulatif envoie-t-il ?
 
 > [!success]- Correction
+> 📐 **Formule :** $Ack = \text{dernier octet reçu sans trou} + 1$
+> 🔢 **Calcul :**
 > **Ack = 4001** : il a tout reçu en séquence jusqu'à l'octet 4000, il attend le 4001.
 
 > [!question] Question b
 > Combien de segments manquent ? Lesquels ?
 
 > [!success]- Correction
+> 📐 **Formule :** taille d'un trou $= \text{fin} - \text{début} + 1$ ; nb de segments $= \dfrac{\text{taille}}{MSS}$
+> 🔢 **Calcul :**
 > **2 segments** de 1460 octets :
 > - octets **4001 à 5460** ($5460 - 4001 + 1 = 1460$)
 > - octets **8381 à 9840** ($9840 - 8381 + 1 = 1460$)
@@ -288,6 +323,8 @@ tags:
 > Écrire les blocs SACK correspondants. Quelle option doit avoir été échangée au handshake pour pouvoir les utiliser ?
 
 > [!success]- Correction
+> 📐 **Formule :** bloc $= [\text{premier octet reçu} ;\ \text{dernier octet reçu} + 1]$
+> 🔢 **Calcul :**
 > Ack = 4001, et blocs SACK :
 > - **[5461 ; 8381]**
 > - **[9841 ; 11 301]**
@@ -311,6 +348,8 @@ tags:
 > Combien de segments compte le transfert ?
 
 > [!success]- Correction
+> 📐 **Formule :** $N = \left\lceil \dfrac{\text{taille}}{MSS} \right\rceil$
+> 🔢 **Calcul :**
 > Hypothèse : 2 MB = $2 \times 10^6$ octets.
 > $2\,000\,000 / 1460 \approx 1369{,}9$, soit **1370 segments**.
 
@@ -318,6 +357,8 @@ tags:
 > Combien de RTT dure le démarrage lent avant que cwnd n'atteigne le BDP du chemin ? Combien de segments ont été émis pendant cette phase ?
 
 > [!success]- Correction
+> 📐 **Formule :** $BDP = D_{lien} \times RTT$ (en segments : $BDP/MSS$) ; Slow Start : $cwnd = 1, 2, 4, \dots$ jusqu'à $\geq BDP$
+> 🔢 **Calcul :**
 > $BDP = 10\times10^6 \times 0{,}05 = 500\,000$ bits $= 62\,500$ octets $\approx 42{,}8$, soit **43 segments**.
 > Slow Start : 1, 2, 4, 8, 16, 32 segments → **6 RTT**, et au 7ᵉ RTT cwnd = 64 ≥ 43 : on émet alors au débit du lien.
 > Segments émis pendant le Slow Start : $1+2+4+8+16+32 = \mathbf{63}$.
@@ -326,6 +367,8 @@ tags:
 > Estimer la durée totale du transfert.
 
 > [!success]- Correction
+> 📐 **Formule :** $T = RTT_{\text{handshake}} + n_{SS} \times RTT + \dfrac{N_{\text{reste}} \times MSS \times 8}{D_{lien}}$
+> 🔢 **Calcul :**
 > - Établissement : 1 RTT = 50 ms
 > - Slow Start : 6 RTT = 300 ms (63 segments)
 > - Reste : $1370 - 63 = 1307$ segments au débit du lien : $\dfrac{1307 \times 1460 \times 8}{10^7} \approx 1{,}527$ s
@@ -336,6 +379,8 @@ tags:
 > Comparer à la durée « idéale » (débit plein dès le premier octet). Quel est le surcoût, en pourcentage ?
 
 > [!success]- Correction
+> 📐 **Formule :** $T_{\text{idéal}} = \dfrac{\text{taille (bits)}}{D_{lien}}$ ; surcoût $= \dfrac{T - T_{\text{idéal}}}{T_{\text{idéal}}}$
+> 🔢 **Calcul :**
 > Idéal : $\dfrac{2\times10^6 \times 8}{10^7} = \mathbf{1{,}6\ s}$.
 > Surcoût : $\dfrac{1{,}877 - 1{,}6}{1{,}6} \approx \mathbf{17\ \%}$ (le handshake et le Slow Start coûtent ≈ 0,28 s).
 
@@ -343,6 +388,8 @@ tags:
 > Refaire le calcul avec une fenêtre initiale de 10 MSS. Proposer une autre façon de réduire le surcoût lorsque le client télécharge plusieurs fichiers successifs.
 
 > [!success]- Correction
+> 📐 **Formule :** même formule : $T = RTT_{\text{handshake}} + n_{SS} \times RTT + \dfrac{N_{\text{reste}} \times MSS \times 8}{D_{lien}}$
+> 🔢 **Calcul :**
 > Slow Start : 10, 20, 40 → **3 RTT**, 70 segments ; au 4ᵉ RTT cwnd = 80 ≥ 43.
 > Reste : $1370 - 70 = 1300$ segments : $\dfrac{1300 \times 1460 \times 8}{10^7} \approx 1{,}518$ s.
 > $$T \approx 0{,}05 + 0{,}15 + 1{,}518 \approx \mathbf{1{,}72\ s}$$

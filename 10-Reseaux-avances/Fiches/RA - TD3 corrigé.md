@@ -82,6 +82,9 @@ tags:
 > Fragmenter le datagramme et indiquer les valeurs des champs de l'en-tête IP pour chacun des fragments obtenus.
 
 > [!success]- Correction
+> 📐 **Formule :** données max $= \left\lfloor \dfrac{MTU - 20}{8} \right\rfloor \times 8$ ; nb de fragments $= \left\lceil \dfrac{\text{données}}{\text{données max}} \right\rceil$
+> offset (champ) $= \dfrac{\text{position du 1er octet}}{8}$ ; longueur totale $= \text{données} + 20$ ; MF $= 1$ sauf le dernier
+> 🔢 **Calcul :**
 > Données max par fragment : $1800 - 20 = 1780$, arrondi au multiple de 8 inférieur : **1776** (= 8 × 222).
 > $\lceil 6000 / 1776 \rceil = 4$ fragments : $3 \times 1776 + 672$.
 >
@@ -98,6 +101,10 @@ tags:
 > Si le premier et le troisième fragments arrivent à un routeur qui doit les réexpédier via un réseau dont le MTU est de 1000 octets, indiquer les valeurs des champs de l'en-tête IP pour les fragments générés par ce routeur.
 
 > [!success]- Correction
+> 📐 **Formule :** données max $= \left\lfloor \dfrac{MTU - 20}{8} \right\rfloor \times 8$ ; nb de fragments $= \left\lceil \dfrac{\text{données}}{\text{données max}} \right\rceil$
+> offset (champ) $= \dfrac{\text{position du 1er octet}}{8}$ ; longueur totale $= \text{données} + 20$ ; MF $= 1$ sauf le dernier
+> refragmentation : offset $= \text{offset du fragment parent} + \dfrac{\text{position dans ce fragment}}{8}$
+> 🔢 **Calcul :**
 > Données max : $1000 - 20 = 980$ → **976** (= 8 × 122). Chaque fragment de 1776 octets donne $976 + 800$. Les offsets restent **relatifs au datagramme d'origine**.
 >
 > | Fragment | Longueur totale | Données | Offset (champ) | MF |
@@ -124,6 +131,10 @@ tags:
 > Décrivez les fragmentations réalisées pour la transmission d'un datagramme IP émis par A à destination de B, en supposant que le routeur R1 transmet alternativement les trames qu'il reçoit vers R2 et R4 (dans cet ordre).
 
 > [!success]- Correction
+> 📐 **Formule :** données max $= \left\lfloor \dfrac{MTU - 20}{8} \right\rfloor \times 8$ ; nb de fragments $= \left\lceil \dfrac{\text{données}}{\text{données max}} \right\rceil$
+> offset (champ) $= \dfrac{\text{position du 1er octet}}{8}$ ; longueur totale $= \text{données} + 20$ ; MF $= 1$ sauf le dernier
+> refragmentation : offset $= \text{offset du fragment parent} + \dfrac{\text{position dans ce fragment}}{8}$
+> 🔢 **Calcul :**
 > **Chez A (MTU 1100)** : données max $1100 - 20 = 1080$ (= 8 × 135, déjà multiple de 8). $1520 = 1080 + 440$.
 >
 > | | Longueur | Données | Offset | MF |
@@ -220,6 +231,9 @@ tags:
 > Comment est acheminé le datagramme entre A et B ? Faire un schéma détaillant les en-têtes des différents fragments.
 
 > [!success]- Correction
+> 📐 **Formule :** données max $= \left\lfloor \dfrac{MTU - 20}{8} \right\rfloor \times 8$ ; nb de fragments $= \left\lceil \dfrac{\text{données}}{\text{données max}} \right\rceil$
+> offset (champ) $= \dfrac{\text{position du 1er octet}}{8}$ ; longueur totale $= \text{données} + 20$ ; MF $= 1$ sauf le dernier
+> 🔢 **Calcul :**
 > Datagramme : 2500 octets de données (le message transport, en-tête compris) + 20 = **2520 octets**.
 > - **A → R1 (MTU 4096)** : 2520 ≤ 4096, **pas de fragmentation**.
 > - **R1 → R2 (MTU 512)** : données max $512 - 20 = 492$ → **488** (= 8 × 61). $2500 = 5 \times 488 + 60$ → **6 fragments**.
@@ -261,6 +275,10 @@ tags:
 > Refaire la question 4 avec les MTU suivantes : 2048 octets entre A et R1, 4096 octets entre R1 et R2, et 512 octets entre R2 et B.
 
 > [!success]- Correction
+> 📐 **Formule :** données max $= \left\lfloor \dfrac{MTU - 20}{8} \right\rfloor \times 8$ ; nb de fragments $= \left\lceil \dfrac{\text{données}}{\text{données max}} \right\rceil$
+> offset (champ) $= \dfrac{\text{position du 1er octet}}{8}$ ; longueur totale $= \text{données} + 20$ ; MF $= 1$ sauf le dernier
+> refragmentation : offset $= \text{offset du fragment parent} + \dfrac{\text{position dans ce fragment}}{8}$
+> 🔢 **Calcul :**
 > **A → R1 (MTU 2048)** : données max $2028$ → **2024** (= 8 × 253). $2500 = 2024 + 476$.
 >
 > | | Longueur | Données | Offset | MF |
@@ -332,6 +350,8 @@ tags:
 > Donner les arbres de plus courts chemins calculés par les routeurs A, B et C à partir de la LSDB.
 
 > [!success]- Correction
+> 📐 **Formule :** Dijkstra : on fixe le nœud de plus petite distance $u$, puis pour chaque voisin $v$ : $d(v) = \min\big(d(v),\ d(u) + c(u,v)\big)$
+> 🔢 **Calcul :**
 > **Dijkstra depuis A** (en gras : nœud fixé à l'étape)
 >
 > | Étape | Fixé | B | C | D | E | F |
@@ -430,6 +450,8 @@ tags:
 > Une entrée de la LSDB (base de données dont chaque routeur a une copie) correspond à un LSA, c'est-à-dire à une entête et la liste des couples (voisin, distance(R, voisin)) d'un routeur R. On suppose que l'entête prend 16 octets et que chaque couple prend également 16 octets. Calculez la taille de la LSDB dans ce réseau en état de lien naïf.
 
 > [!success]- Correction
+> 📐 **Formule :** $\text{LSDB} = N_{routeurs} \times 16 + N_{couples} \times 16$
+> 🔢 **Calcul :**
 > 6 LSA, donc 6 entêtes : $6 \times 16 = 96$ octets.
 > Couples (voisin, distance) : A 3 + B 2 + C 3 + D 4 + E 2 + F 2 = **16 couples** : $16 \times 16 = 256$ octets.
 > $$\text{LSDB} = 96 + 256 = \mathbf{352\ octets}$$
@@ -441,6 +463,8 @@ tags:
 > b) de la table de routage 3-redondante (on garde les trois meilleures routes) du routeur D.
 
 > [!success]- Correction
+> 📐 **Formule :** $\text{taille} = N_{dest} \times N_{routes\ par\ dest} \times 24$
+> 🔢 **Calcul :**
 > D a **5 destinations** (A, B, C, E, F).
 > a) Une route par destination : $5 \times 24 = \mathbf{120\ octets}$.
 > b) Trois routes par destination : $5 \times 3 \times 24 = \mathbf{360\ octets}$ (D a 4 voisins, il peut bien garder 3 routes par destination).
