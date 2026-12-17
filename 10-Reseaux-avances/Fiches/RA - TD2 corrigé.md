@@ -115,6 +115,7 @@ tags:
 > Le serveur annonce Win=65535 sans Window Scale. Quel débit obtient-on ?
 
 > [!success]- Correction
+> 65 535 est la **plus grande fenêtre possible sans Window Scale** : le champ Win fait 16 bits, et $2^{16} - 1 = 65\,535$.
 > $$D = \frac{65\,535 \times 8}{0{,}08} \approx \mathbf{6{,}55\ Mbit/s}$$
 > Seulement **6,5 %** du lien : c'est la fenêtre qui limite, pas le lien.
 
@@ -123,6 +124,8 @@ tags:
 
 > [!success]- Correction
 > Facteur $2^7 = \mathbf{128}$.
+> **D'où vient 65 535 ?** Le champ Win de l'en-tête TCP fait **16 bits**. La plus grande valeur qu'on peut y écrire est $2^{16} - 1 = 65\,536 - 1 = 65\,535$ (on compte de 0 à 65 535).
+> Avec Window Scale, on écrit toujours au plus 65 535 dans Win, mais le récepteur le multiplie par 128. La plus grande fenêtre possible est donc :
 > Fenêtre max : $65\,535 \times 128 = \mathbf{8\,388\,480\ octets}$ (≈ 8 Mo), bien au-dessus du BDP de 1 Mo : le lien peut être **saturé** (100 Mbit/s).
 
 > [!question] Question f
